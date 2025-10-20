@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HPP Calculator - Sistem Perhitungan Harga Pokok Produksi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            
+            /* Light mode colors */
+            --light-bg: #f9fafb;
+            --card-bg: #ffffff;
+            --text-primary: #1f2937;
+            --text-secondary: #6b7280;
+            --border-color: #e5e7eb;
+            --table-header-bg: #f9fafb;
+            --input-bg: #ffffff;
+            
+            /* Dark mode colors */
+            --dark-bg: #1f2937;
+            --dark-card-bg: #374151;
+            --dark-text-primary: #f9fafb;
+            --dark-text-secondary: #d1d5db;
+            --dark-border-color: #4b5563;
+            --dark-table-header-bg: #4b5563;
+            --dark-input-bg: #374151;
+        }
+
+        /* Apply light mode by default */
+        body {
+            background-color: var(--light-bg);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text-primary);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .theme-toggle {
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: rotate(15deg);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0;
+            overflow-x: auto;
+        }
+
+        body.dark-mode .tabs {
+            border-bottom-color: var(--dark-border-color);
+        }
+
+        .tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            white-space: nowrap;
+        }
+
+        body.dark-mode .tab {
+            color: var(--dark-text-secondary);
+        }
+
+        .tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .tab:hover {
+            color: var(--primary-color);
+        }
+
+        .tab-content {
+            display: none;
+            padding: 2rem 0;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+
+        body.dark-mode .card {
+            background: var(--dark-card-bg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body.dark-mode .card:hover {
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .card-title {
+            color: var(--dark-text-primary);
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .form-label {
+            color: var(--dark-text-primary);
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            transition: border-color 0.3s ease, background-color 0.3s ease;
+        }
+
+        body.dark-mode .form-input {
+            border-color: var(--dark-border-color);
+            background-color: var(--dark-input-bg);
+            color: var(--dark-text-primary);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5558e3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: var(--success-color);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .table th,
+        .table td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        body.dark-mode .table th,
+        body.dark-mode .table td {
+            border-bottom-color: var(--dark-border-color);
+        }
+
+        .table th {
+            background-color: var(--table-header-bg);
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        body.dark-mode .table th {
+            background-color: var(--dark-table-header-bg);
+            color: var(--dark-text-primary);
+        }
+
+        .table tbody tr:hover {
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        body.dark-mode .table tbody tr:hover {
+            background-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        body.dark-mode .stat-card {
+            background: var(--dark-card-bg);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card.income {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .stat-card.hpp {
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .stat-card.profit {
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .stat-card.loss {
+            border-left: 4px solid var(--danger-color);
+        }
+
+        .stat-title {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        body.dark-mode .stat-title {
+            color: var(--dark-text-secondary);
+        }
+
+        .stat-value {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .stat-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-icon.income {
+            background-color: rgba(16, 185, 129, 0.1);
+            color: var(--success-color);
+        }
+
+        .stat-icon.hpp {
+            background-color: rgba(99, 102, 241, 0.1);
+            color: var(--primary-color);
+        }
+
+        .stat-icon.profit {
+            background-color: rgba(236, 72, 153, 0.1);
+            color: var(--accent-color);
+        }
+
+        .stat-icon.loss {
+            background-color: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .empty-state {
+            color: var(--dark-text-secondary);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            opacity: 0.5;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .notification.success {
+            background-color: var(--success-color);
+        }
+
+        .notification.error {
+            background-color: var(--danger-color);
+        }
+
+        .notification.info {
+            background-color: var(--primary-color);
+        }
+
+        .slider-container {
+            margin-top: 1rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--border-color);
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        body.dark-mode .slider {
+            background: var(--dark-border-color);
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider-value {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.5rem;
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        body.dark-mode .slider-value {
+            color: var(--dark-text-secondary);
+        }
+
+        .bg-indigo-50 {
+            background-color: rgba(99, 102, 241, 0.05);
+        }
+
+        body.dark-mode .bg-indigo-50 {
+            background-color: rgba(99, 102, 241, 0.2);
+        }
+
+        .text-indigo-600 {
+            color: var(--primary-color);
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .tabs {
+                margin-top: 1rem;
+            }
+
+            .table {
+                font-size: 0.875rem;
+            }
+
+            .table th,
+            .table td {
+                padding: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-calculator"></i>
+                    <span>HPP Calculator</span>
+                </div>
+                <div class="logo-text">
+                    <p>Sistem Perhitungan Harga Pokok Produksi</p>
+                </div>
+                <button id="theme-toggle" class="theme-toggle">
+                    <i class="fas fa-moon" id="theme-icon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="tabs">
+            <button class="tab active" data-tab="equipment">
+                <i class="fas fa-tools"></i> Peralatan
+            </button>
+            <button class="tab" data-tab="materials">
+                <i class="fas fa-box"></i> Bahan Baku
+            </button>
+            <button class="tab" data-tab="sales">
+                <i class="fas fa-shopping-cart"></i> Penjualan
+            </button>
+            <button class="tab" data-tab="dashboard">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </button>
+        </div>
+
+        <div id="equipment" class="tab-content active">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Input Data Peralatan</h2>
+                </div>
+                <form id="equipment-form">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="form-group">
+                            <label class="form-label" for="equipment-name">Nama Peralatan</label>
+                            <input type="text" id="equipment-name" class="form-input" placeholder="Contoh: Mesin Jahit" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="equipment-price">Harga (Rp)</label>
+                            <input type="number" id="equipment-price" class="form-input" placeholder="Contoh: 5000000" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="equipment-lifespan">Estimasi Umur Pakai (bulan)</label>
+                            <input type="number" id="equipment-lifespan" class="form-input" placeholder="Contoh: 60" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="equipment-usage">Pemakaian per Bulan (jam)</label>
+                            <input type="number" id="equipment-usage" class="form-input" placeholder="Contoh: 160" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4">
+                        <i class="fas fa-plus"></i> Tambah Peralatan
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Daftar Peralatan</h2>
+                </div>
+                <div id="equipment-list">
+                    <div class="empty-state">
+                        <i class="fas fa-tools"></i>
+                        <p>Belum ada data peralatan. Silakan tambahkan data peralatan terlebih dahulu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="materials" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Input Data Bahan Baku</h2>
+                </div>
+                <form id="materials-form">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="form-group">
+                            <label class="form-label" for="material-name">Nama Bahan</label>
+                            <input type="text" id="material-name" class="form-input" placeholder="Contoh: Kain Katun" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="material-price">Harga per Unit (Rp)</label>
+                            <input type="number" id="material-price" class="form-input" placeholder="Contoh: 50000" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="material-usage">Jumlah Pemakaian per Produk</label>
+                            <input type="number" id="material-usage" class="form-input" placeholder="Contoh: 2" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4">
+                        <i class="fas fa-plus"></i> Tambah Bahan Baku
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Daftar Bahan Baku</h2>
+                </div>
+                <div id="materials-list">
+                    <div class="empty-state">
+                        <i class="fas fa-box"></i>
+                        <p>Belum ada data bahan baku. Silakan tambahkan data bahan baku terlebih dahulu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="sales" class="tab-content">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Input Data Penjualan</h2>
+                </div>
+                <form id="sales-form">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="form-group">
+                            <label class="form-label" for="product-name">Nama Produk</label>
+                            <input type="text" id="product-name" class="form-input" placeholder="Contoh: Kemeja Batik" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="selling-price">Harga Jual per Unit (Rp)</label>
+                            <input type="number" id="selling-price" class="form-input" placeholder="Contoh: 250000" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="quantity-sold">Jumlah Terjual</label>
+                            <input type="number" id="quantity-sold" class="form-input" placeholder="Contoh: 10" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary mt-4">
+                        <i class="fas fa-plus"></i> Tambah Penjualan
+                    </button>
+                </form>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Daftar Penjualan</h2>
+                </div>
+                <div id="sales-list">
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Belum ada data penjualan. Silakan tambahkan data penjualan terlebih dahulu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboard" class="tab-content">
+            <div class="stats-grid">
+                <div class="stat-card income">
+                    <div class="stat-icon income">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="stat-title">Total Pendapatan</div>
+                    <div class="stat-value" id="total-income">Rp 0</div>
+                </div>
+                <div class="stat-card hpp">
+                    <div class="stat-icon hpp">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <div class="stat-title">HPP per Produk</div>
+                    <div class="stat-value" id="hpp-per-product">Rp 0</div>
+                </div>
+                <div class="stat-card profit">
+                    <div class="stat-icon profit">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-title">Total Keuntungan</div>
+                    <div class="stat-value" id="total-profit">Rp 0</div>
+                </div>
+                <div class="stat-card loss">
+                    <div class="stat-icon loss">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-title">Total Kerugian</div>
+                    <div class="stat-value" id="total-loss">Rp 0</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Rekomendasi Harga Jual</h2>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="profit-margin">Margin Keuntungan (%)</label>
+                    <div class="slider-container">
+                        <input type="range" id="profit-margin" class="slider" min="0" max="100" value="30">
+                        <div class="slider-value">
+                            <span>0%</span>
+                            <span id="margin-value">30%</span>
+                            <span>100%</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 p-4 bg-indigo-50 rounded-lg">
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium">HPP per Produk:</span>
+                        <span id="hpp-value" class="font-bold">Rp 0</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="font-medium">Margin Keuntungan:</span>
+                        <span id="margin-display" class="font-bold">30%</span>
+                    </div>
+                    <div class="flex justify-between items-center mt-2">
+                        <span class="font-medium">Rekomendasi Harga Jual:</span>
+                        <span id="recommended-price" class="font-bold text-lg text-indigo-600">Rp 0</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">Ringkasan Laporan</h2>
+                </div>
+                <div id="report-summary">
+                    <div class="empty-state">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>Belum ada data laporan. Silakan tambahkan data peralatan, bahan baku, dan penjualan terlebih dahulu.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="notification" class="notification"></div>
+
+    <script>
+        // Data storage
+        let equipmentData = [];
+        let materialsData = [];
+        let salesData = [];
+
+        // DOM elements
+        const equipmentForm = document.getElementById('equipment-form');
+        const materialsForm = document.getElementById('materials-form');
+        const salesForm = document.getElementById('sales-form');
+        const equipmentList = document.getElementById('equipment-list');
+        const materialsList = document.getElementById('materials-list');
+        const salesList = document.getElementById('sales-list');
+        const profitMarginSlider = document.getElementById('profit-margin');
+        const marginValueDisplay = document.getElementById('margin-value');
+        const notification = document.getElementById('notification');
+        const themeToggle = document.getElementById('theme-toggle');
+        const themeIcon = document.getElementById('theme-icon');
+        const body = document.body;
+
+        // Check for saved theme preference or default to light mode
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        if (currentTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeIcon.classList.remove('fa-moon');
+            themeIcon.classList.add('fa-sun');
+        }
+
+        // Tab functionality
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabId = tab.getAttribute('data-tab');
+                
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+                
+                // Update dashboard when dashboard tab is clicked
+                if (tabId === 'dashboard') {
+                    updateDashboard();
+                }
+            });
+        });
+
+        // Theme toggle functionality
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            
+            if (body.classList.contains('dark-mode')) {
+                themeIcon.classList.remove('fa-moon');
+                themeIcon.classList.add('fa-sun');
+                localStorage.setItem('theme', 'dark');
+            } else {
+                themeIcon.classList.remove('fa-sun');
+                themeIcon.classList.add('fa-moon');
+                localStorage.setItem('theme', 'light');
+            }
+        });
+
+        // Show notification
+        function showNotification(message, type = 'success') {
+            notification.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('show');
+            
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        // Equipment form submission
+        equipmentForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('equipment-name').value;
+            const price = parseFloat(document.getElementById('equipment-price').value);
+            const lifespan = parseInt(document.getElementById('equipment-lifespan').value);
+            const usage = parseInt(document.getElementById('equipment-usage').value);
+            
+            const equipment = {
+                id: Date.now(),
+                name,
+                price,
+                lifespan,
+                usage,
+                depreciationPerMonth: price / lifespan,
+                depreciationPerHour: price / (lifespan * usage)
+            };
+            
+            equipmentData.push(equipment);
+            updateEquipmentList();
+            equipmentForm.reset();
+            showNotification('Peralatan berhasil ditambahkan!');
+        });
+
+        // Update equipment list
+        function updateEquipmentList() {
+            if (equipmentData.length === 0) {
+                equipmentList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-tools"></i>
+                        <p>Belum ada data peralatan. Silakan tambahkan data peralatan terlebih dahulu.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nama Peralatan</th>
+                            <th>Harga</th>
+                            <th>Umur Pakai</th>
+                            <th>Pemakaian/Bulan</th>
+                            <th>Depresiasi/Bulan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            equipmentData.forEach(equipment => {
+                html += `
+                    <tr>
+                        <td>${equipment.name}</td>
+                        <td>${formatCurrency(equipment.price)}</td>
+                        <td>${equipment.lifespan} bulan</td>
+                        <td>${equipment.usage} jam</td>
+                        <td>${formatCurrency(equipment.depreciationPerMonth)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteEquipment(${equipment.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            equipmentList.innerHTML = html;
+        }
+
+        // Delete equipment
+        function deleteEquipment(id) {
+            equipmentData = equipmentData.filter(equipment => equipment.id !== id);
+            updateEquipmentList();
+            showNotification('Peralatan berhasil dihapus!', 'info');
+        }
+
+        // Materials form submission
+        materialsForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('material-name').value;
+            const price = parseFloat(document.getElementById('material-price').value);
+            const usage = parseFloat(document.getElementById('material-usage').value);
+            
+            const material = {
+                id: Date.now(),
+                name,
+                price,
+                usage,
+                costPerProduct: price * usage
+            };
+            
+            materialsData.push(material);
+            updateMaterialsList();
+            materialsForm.reset();
+            showNotification('Bahan baku berhasil ditambahkan!');
+        });
+
+        // Update materials list
+        function updateMaterialsList() {
+            if (materialsData.length === 0) {
+                materialsList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-box"></i>
+                        <p>Belum ada data bahan baku. Silakan tambahkan data bahan baku terlebih dahulu.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nama Bahan</th>
+                            <th>Harga per Unit</th>
+                            <th>Jumlah Pemakaian</th>
+                            <th>Biaya per Produk</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            materialsData.forEach(material => {
+                html += `
+                    <tr>
+                        <td>${material.name}</td>
+                        <td>${formatCurrency(material.price)}</td>
+                        <td>${material.usage} unit</td>
+                        <td>${formatCurrency(material.costPerProduct)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteMaterial(${material.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            materialsList.innerHTML = html;
+        }
+
+        // Delete material
+        function deleteMaterial(id) {
+            materialsData = materialsData.filter(material => material.id !== id);
+            updateMaterialsList();
+            showNotification('Bahan baku berhasil dihapus!', 'info');
+        }
+
+        // Sales form submission
+        salesForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const productName = document.getElementById('product-name').value;
+            const sellingPrice = parseFloat(document.getElementById('selling-price').value);
+            const quantitySold = parseInt(document.getElementById('quantity-sold').value);
+            
+            const sale = {
+                id: Date.now(),
+                productName,
+                sellingPrice,
+                quantitySold,
+                totalRevenue: sellingPrice * quantitySold
+            };
+            
+            salesData.push(sale);
+            updateSalesList();
+            salesForm.reset();
+            showNotification('Data penjualan berhasil ditambahkan!');
+        });
+
+        // Update sales list
+        function updateSalesList() {
+            if (salesData.length === 0) {
+                salesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-shopping-cart"></i>
+                        <p>Belum ada data penjualan. Silakan tambahkan data penjualan terlebih dahulu.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Nama Produk</th>
+                            <th>Harga Jual</th>
+                            <th>Jumlah Terjual</th>
+                            <th>Total Pendapatan</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+            
+            salesData.forEach(sale => {
+                html += `
+                    <tr>
+                        <td>${sale.productName}</td>
+                        <td>${formatCurrency(sale.sellingPrice)}</td>
+                        <td>${sale.quantitySold}</td>
+                        <td>${formatCurrency(sale.totalRevenue)}</td>
+                        <td>
+                            <button class="btn btn-danger btn-sm" onclick="deleteSale(${sale.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                    </tbody>
+                </table>
+            `;
+            
+            salesList.innerHTML = html;
+        }
+
+        // Delete sale
+        function deleteSale(id) {
+            salesData = salesData.filter(sale => sale.id !== id);
+            updateSalesList();
+            showNotification('Data penjualan berhasil dihapus!', 'info');
+        }
+
+        // Calculate HPP per product
+        function calculateHPP() {
+            let totalEquipmentCost = 0;
+            let totalMaterialCost = 0;
+            
+            // Calculate equipment cost per product (assuming 1 hour to make one product)
+            equipmentData.forEach(equipment => {
+                totalEquipmentCost += equipment.depreciationPerHour;
+            });
+            
+            // Calculate material cost per product
+            materialsData.forEach(material => {
+                totalMaterialCost += material.costPerProduct;
+            });
+            
+            return totalEquipmentCost + totalMaterialCost;
+        }
+
+        // Update dashboard
+        function updateDashboard() {
+            // Calculate statistics
+            const hppPerProduct = calculateHPP();
+            const totalIncome = salesData.reduce((sum, sale) => sum + sale.totalRevenue, 0);
+            const totalProductsSold = salesData.reduce((sum, sale) => sum + sale.quantitySold, 0);
+            const totalCost = hppPerProduct * totalProductsSold;
+            const totalProfit = totalIncome - totalCost;
+            const totalLoss = totalProfit < 0 ? Math.abs(totalProfit) : 0;
+            
+            // Update stat cards
+            document.getElementById('total-income').textContent = formatCurrency(totalIncome);
+            document.getElementById('hpp-per-product').textContent = formatCurrency(hppPerProduct);
+            document.getElementById('total-profit').textContent = formatCurrency(Math.max(0, totalProfit));
+            document.getElementById('total-loss').textContent = formatCurrency(totalLoss);
+            
+            // Update recommendation
+            updateRecommendation(hppPerProduct);
+            
+            // Update report summary
+            updateReportSummary(totalIncome, totalCost, totalProfit, totalLoss, hppPerProduct);
+        }
+
+        // Update recommendation
+        function updateRecommendation(hppPerProduct) {
+            const margin = parseInt(profitMarginSlider.value);
+            const recommendedPrice = hppPerProduct * (1 + margin / 100);
+            
+            document.getElementById('hpp-value').textContent = formatCurrency(hppPerProduct);
+            document.getElementById('margin-display').textContent = margin + '%';
+            document.getElementById('recommended-price').textContent = formatCurrency(recommendedPrice);
+        }
+
+        // Profit margin slider
+        profitMarginSlider.addEventListener('input', () => {
+            const margin = profitMarginSlider.value;
+            marginValueDisplay.textContent = margin + '%';
+            
+            const hppPerProduct = calculateHPP();
+            updateRecommendation(hppPerProduct);
+        });
+
+        // Update report summary
+        function updateReportSummary(totalIncome, totalCost, totalProfit, totalLoss, hppPerProduct) {
+            if (equipmentData.length === 0 && materialsData.length === 0 && salesData.length === 0) {
+                document.getElementById('report-summary').innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-chart-pie"></i>
+                        <p>Belum ada data laporan. Silakan tambahkan data peralatan, bahan baku, dan penjualan terlebih dahulu.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = `
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Keterangan</th>
+                            <th>Nilai</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Total Peralatan</td>
+                            <td>${equipmentData.length} item</td>
+                        </tr>
+                        <tr>
+                            <td>Total Bahan Baku</td>
+                            <td>${materialsData.length} item</td>
+                        </tr>
+                        <tr>
+                            <td>Total Produk Terjual</td>
+                            <td>${salesData.reduce((sum, sale) => sum + sale.quantitySold, 0)} unit</td>
+                        </tr>
+                        <tr>
+                            <td>HPP per Produk</td>
+                            <td>${formatCurrency(hppPerProduct)}</td>
+                        </tr>
+                        <tr>
+                            <td>Total Biaya Produksi</td>
+                            <td>${formatCurrency(totalCost)}</td>
+                        </tr>
+                        <tr>
+                            <td>Total Pendapatan</td>
+                            <td>${formatCurrency(totalIncome)}</td>
+                        </tr>
+                        <tr>
+                            <td>Total Keuntungan</td>
+                            <td>${formatCurrency(Math.max(0, totalProfit))}</td>
+                        </tr>
+                        <tr>
+                            <td>Total Kerugian</td>
+                            <td>${formatCurrency(totalLoss)}</td>
+                        </tr>
+                        <tr>
+                            <td>Margin Keuntungan</td>
+                            <td>${totalIncome > 0 ? ((totalProfit / totalIncome) * 100).toFixed(2) : 0}%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            `;
+            
+            document.getElementById('report-summary').innerHTML = html;
+        }
+
+        // Initialize
+        updateEquipmentList();
+        updateMaterialsList();
+        updateSalesList();
+    </script>
+</body>
+</html>
